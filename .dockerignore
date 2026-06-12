@@ -1,8 +1,14 @@
 .git
+.gitignore
 vendor
 var/cache
 var/log
 var/temp
 .env
 .DS_Store
-
+docker-compose.override.yml
+node_modules
+npm-debug.log
+yarn-error.log
+.idea
+.vscode

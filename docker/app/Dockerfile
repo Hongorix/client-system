@@ -1,7 +1,7 @@
 FROM php:8.2-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip default-mysql-client libonig-dev \
+    && apt-get install -y --no-install-recommends unzip libonig-dev \
     && docker-php-ext-install pdo_mysql mbstring \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*

@@ -18,6 +18,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/assets/app.js"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
   db:
     image: mariadb:11.4
     environment:
@@ -30,8 +36,6 @@ services:
       - "--character-set-server=utf8mb4"
       - "--collation-server=utf8mb4_unicode_ci"
       - "--innodb-buffer-pool-size=512M"
-    ports:
-      - "33060:3306"
     volumes:
       - "db-data:/var/lib/mysql"
     healthcheck:
