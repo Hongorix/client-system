@@ -1,0 +1,11 @@
+* text=auto
+
+*.sh text eol=lf
+bin/console text eol=lf
+docker/app/entrypoint.sh text eol=lf
+docker/app/apache.conf text eol=lf
+*.sql text eol=lf
+*.php text eol=lf
+*.latte text eol=lf
+*.js text eol=lf
+*.neon text eol=lf

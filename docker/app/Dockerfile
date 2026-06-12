@@ -17,7 +17,8 @@ COPY . .
 COPY docker/app/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/app/entrypoint.sh /usr/local/bin/app-entrypoint
 
-RUN chmod +x /usr/local/bin/app-entrypoint bin/console \
+RUN sed -i 's/\r$//' /usr/local/bin/app-entrypoint bin/console \
+    && chmod +x /usr/local/bin/app-entrypoint bin/console \
     && mkdir -p var/cache var/log var/temp \
     && chown -R www-data:www-data var
 
