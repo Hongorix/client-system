@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
 set -eu
 
+mkdir -p vendor var/cache var/log var/temp
+
 if [ ! -f vendor/autoload.php ]; then
     composer install --no-interaction --prefer-dist --optimize-autoloader
 fi

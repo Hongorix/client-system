@@ -7,6 +7,8 @@ services:
       - "8080:80"
     volumes:
       - ".:/var/www/html"
+      - "app-vendor:/var/www/html/vendor"
+      - "app-var:/var/www/html/var"
     environment:
       APP_DEBUG: "1"
       APP_SECRET: "change-this-secret-for-real-use"
@@ -43,3 +45,5 @@ services:
       retries: 30
 volumes:
   db-data:
+  app-vendor:
+  app-var:
