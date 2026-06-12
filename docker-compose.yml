@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - ".:/var/www/html"
+    environment:
+      APP_DEBUG: "1"
+      APP_SECRET: "change-this-secret-for-real-use"
+      DB_DSN: "mysql:host=db;port=3306;dbname=support;charset=utf8mb4"
+      DB_USER: "support"
+      DB_PASSWORD: "support"
+      DEMO_CUSTOMERS: "5000"
+      DEMO_ACTIVITIES_PER_CUSTOMER: "3"
+      DEMO_COMMENTS_PER_ACTIVITY: "1"
+      DEMO_BATCH: "5000"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: "support"
+      MARIADB_USER: "support"
+      MARIADB_PASSWORD: "support"
+      MARIADB_ROOT_PASSWORD: "root"
+    command:
+      - "mariadbd"
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+      - "--innodb-buffer-pool-size=512M"
+    ports:
+      - "33060:3306"
+    volumes:
+      - "db-data:/var/lib/mysql"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+volumes:
+  db-data:

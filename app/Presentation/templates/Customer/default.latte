@@ -1,0 +1,171 @@
+{block content}
+<div class="space-y-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Customers</h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Search by full name, email, or nickname.</p>
+        </div>
+        <button type="button" id="open-add-customer-modal" class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">Add customer</button>
+    </div>
+
+    {if $errors}
+        <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+            {foreach $errors as $error}
+                <div>{$error}</div>
+            {/foreach}
+        </div>
+    {/if}
+
+    <div id="add-customer-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-gray-900/60 px-4 py-8 !m-0" aria-hidden="true">
+        <div class="mx-auto max-w-2xl rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900">
+            <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Add customer</h2>
+                <button type="button" id="close-add-customer-modal" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white dark:focus:ring-gray-700" aria-label="Close add customer modal">
+                    <span aria-hidden="true" class="text-2xl leading-none">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{link Customer:addCustomer}" class="space-y-5 p-5">
+                <input type="hidden" name="csrf_token" value="{$csrfToken}">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="add_first_name" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">First name</label>
+                        <input id="add_first_name" name="first_name" type="text" maxlength="80" required class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    </div>
+                    <div>
+                        <label for="add_last_name" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Last name</label>
+                        <input id="add_last_name" name="last_name" type="text" maxlength="80" required class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    </div>
+                    <div>
+                        <label for="add_nickname" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Nickname</label>
+                        <input id="add_nickname" name="nickname" type="text" maxlength="120" required class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    </div>
+                    <div>
+                        <label for="add_email" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Email</label>
+                        <input id="add_email" name="email" type="email" maxlength="255" required class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="add_active" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Status</label>
+                        <select id="add_active" name="active" class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 dark:border-gray-800 sm:flex-row sm:justify-end">
+                    <button type="button" id="cancel-add-customer-modal" class="inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800 dark:focus:ring-gray-700">Cancel</button>
+                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <form method="get" action="{link Customer:default}" class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div>
+                <label for="search_type" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Search by</label>
+                <select id="search_type" name="search_type" class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    <option value="name" n:attr="selected: $criteria->searchType === 'name'">Name and surname</option>
+                    <option value="email" n:attr="selected: $criteria->searchType === 'email'">Email</option>
+                    <option value="nickname" n:attr="selected: $criteria->searchType === 'nickname'">Nickname</option>
+                </select>
+            </div>
+            <div>
+                <label for="search" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Search</label>
+                <input id="search" name="search" value="{$criteria->search}" placeholder="Victor Zimmerman" type="search" maxlength="255" class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-400">
+            </div>
+            <div>
+                <label for="active" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Status</label>
+                <select id="active" name="active" class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    <option value="" n:attr="selected: $criteria->active === null">All</option>
+                    <option value="1" n:attr="selected: $criteria->active === true">Active</option>
+                    <option value="0" n:attr="selected: $criteria->active === false">Inactive</option>
+                </select>
+            </div>
+            <div>
+                <label for="sort" class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-100">Sort</label>
+                <select id="sort" name="sort" class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    <option value="created_asc" n:attr="selected: $criteria->sort === 'created_asc'">Date oldest first</option>
+                    <option value="created_desc" n:attr="selected: $criteria->sort === 'created_desc'">Date newest first</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+            <a href="{link Customer:default}" class="inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Reset</a>
+            <button type="submit" class="inline-flex items-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">Search</button>
+        </div>
+    </form>
+
+    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                <tr>
+                    <th scope="col" class="px-6 py-3">ID</th>
+                    <th scope="col" class="px-6 py-3">Customer</th>
+                    <th scope="col" class="px-6 py-3">Email</th>
+                    <th scope="col" class="px-6 py-3">Nickname</th>
+                    <th scope="col" class="px-6 py-3">Status</th>
+                    <th scope="col" class="px-6 py-3">Created</th>
+                    <th scope="col" class="px-6 py-3"></th>
+                </tr>
+                </thead>
+                <tbody>
+                {foreach $customers as $customer}
+                    <tr class="border-b bg-white hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800">
+                        <td class="px-6 py-4 font-mono text-xs text-gray-700 dark:text-gray-300">{$customer['id']}</td>
+                        <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{$customer['first_name']} {$customer['last_name']}</td>
+                        <td class="px-6 py-4">{$customer['email']}</td>
+                        <td class="px-6 py-4">{$customer['nickname']}</td>
+                        <td class="px-6 py-4">
+                            {if (bool) $customer['is_active']}
+                                <span class="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200">Active</span>
+                            {else}
+                                <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-300">Inactive</span>
+                            {/if}
+                        </td>
+                        <td class="px-6 py-4">{$customer['created_at']}</td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="{link Customer:detail, id: $customer['id']}" class="font-medium text-blue-700 hover:underline dark:text-blue-400">Open</a>
+                        </td>
+                    </tr>
+                {/foreach}
+                {if !$customers}
+                    <tr>
+                        <td colspan="7" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">No customers found</td>
+                    </tr>
+                {/if}
+                </tbody>
+            </table>
+        </div>
+        <div class="border-t border-gray-200 bg-white px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="text-sm text-gray-600 dark:text-gray-400">
+                    Showing {$pageCount} customers
+                </div>
+                <div class="flex flex-wrap gap-3 sm:justify-end">
+                    {if $firstUrl}
+                        <a href="{$firstUrl}" class="inline-flex min-w-24 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">First</a>
+                    {else}
+                        <span class="inline-flex min-w-24 cursor-not-allowed items-center justify-center rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-600" aria-disabled="true">First</span>
+                    {/if}
+                    {if $previousUrl}
+                        <a href="{$previousUrl}" class="inline-flex min-w-24 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Previous</a>
+                    {else}
+                        <span class="inline-flex min-w-24 cursor-not-allowed items-center justify-center rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-600" aria-disabled="true">Previous</span>
+                    {/if}
+                    {if $nextUrl}
+                        <a href="{$nextUrl}" class="inline-flex min-w-24 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Next</a>
+                    {else}
+                        <span class="inline-flex min-w-24 cursor-not-allowed items-center justify-center rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-600" aria-disabled="true">Next</span>
+                    {/if}
+                    {if $lastUrl}
+                        <a href="{$lastUrl}" class="inline-flex min-w-24 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800">Last</a>
+                    {else}
+                        <span class="inline-flex min-w-24 cursor-not-allowed items-center justify-center rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-600" aria-disabled="true">Last</span>
+                    {/if}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}

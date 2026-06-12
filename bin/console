@@ -1,0 +1,18 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Console\DbWaitCommand;
+use App\Console\GenerateDataCommand;
+use App\Console\MigrateCommand;
+use Symfony\Component\Console\Application;
+
+$container = require dirname(__DIR__) . '/app/Bootstrap.php';
+
+$application = new Application('customer-support-system');
+$application->add($container->getByType(MigrateCommand::class));
+$application->add($container->getByType(GenerateDataCommand::class));
+$application->add($container->getByType(DbWaitCommand::class));
+$application->run();
+

@@ -1,0 +1,37 @@
+parameters:
+
+application:
+    mapping:
+        *: App\Presentation\*Presenter
+
+session:
+    expiration: 14 days
+
+services:
+    router: App\Router\RouterFactory::createRouter()
+
+    appConfig: App\Infrastructure\Config\AppConfig
+    pdoFactory: App\Infrastructure\Database\PdoFactory(@appConfig)
+    pdo:
+        factory: @pdoFactory::create()
+
+    cursorCodec: App\Domain\Cursor\CursorCodec(@appConfig)
+    csrfTokenManager: App\Domain\Security\CsrfTokenManager
+
+    customerSearchValidator: App\Domain\Customer\CustomerSearchValidator
+    customerRepository: App\Infrastructure\Customer\MariaDbCustomerRepository(@pdo)
+    customerSearchService: App\Domain\Customer\CustomerSearchService(@customerRepository, @customerSearchValidator, @cursorCodec)
+    customerService: App\Domain\Customer\CustomerService(@customerRepository)
+
+    activityRepository: App\Infrastructure\Activity\MariaDbActivityRepository(@pdo)
+    customerActivityService: App\Domain\Activity\CustomerActivityService(@customerRepository, @activityRepository, @cursorCodec)
+
+    commentRepository: App\Infrastructure\Comment\MariaDbCommentRepository(@pdo)
+    activityCommentService: App\Domain\Comment\ActivityCommentService(@activityRepository, @commentRepository)
+
+    migrationRunner: App\Infrastructure\Migration\MigrationRunner(@pdoFactory, %rootDir%/database/migrations)
+    dataGenerator: App\Infrastructure\Generation\DataGenerator(@pdoFactory)
+
+    migrateCommand: App\Console\MigrateCommand(@migrationRunner)
+    generateDataCommand: App\Console\GenerateDataCommand(@dataGenerator)
+    dbWaitCommand: App\Console\DbWaitCommand(@pdoFactory)

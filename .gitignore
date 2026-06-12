@@ -1,0 +1,10 @@
+/vendor/
+/var/cache/*
+!/var/cache/.gitkeep
+/var/log/*
+!/var/log/.gitkeep
+/var/temp/*
+!/var/temp/.gitkeep
+/.env
+/.phpunit.cache/
+/docs/
